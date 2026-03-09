@@ -26,12 +26,12 @@ public class GatewayController {
     @PostMapping
     public User create(@RequestBody User user) {
         if (healthChecker.isPrincipalOnline()) {
-            System.out.println("➡️ Enviando para o PRINCIPAL");
+            System.out.println("Enviando para o PRINCIPAL");
             return restTemplate.postForObject(PRINCIPAL_URL, user, User.class);
         } else {
             String bestReplica = replicaSelector.getBestReplica();
-            String replicaUrl = bestReplica + "/replica/users";
-            System.out.println("➡️ Principal fora! Enviando para replica: " + replicaUrl);
+            String replicaUrl = bestReplica + "/replica/users/asprincipal";
+            System.out.println("Enviando para replica: " + replicaUrl);
             return restTemplate.postForObject(replicaUrl, user, User.class);
         }
     }
@@ -39,12 +39,12 @@ public class GatewayController {
     @GetMapping
     public List list() {
         if (healthChecker.isPrincipalOnline()) {
-            System.out.println("➡️ Buscando do PRINCIPAL");
+            System.out.println("Buscando do PRINCIPAL");
             return restTemplate.getForObject(PRINCIPAL_URL, List.class);
         } else {
             String bestReplica = replicaSelector.getBestReplica();
             String replicaUrl = bestReplica + "/replica/users";
-            System.out.println("➡️ Principal fora! Buscando do replica: " + replicaUrl);
+            System.out.println("Buscando do replica: " + replicaUrl);
             return restTemplate.getForObject(replicaUrl, List.class);
         }
     }

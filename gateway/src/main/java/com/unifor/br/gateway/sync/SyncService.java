@@ -15,6 +15,7 @@ public class SyncService {
     private final ReplicaSelector replicaSelector;
 
     private final String PRINCIPAL_URL = "http://localhost:8080/users";
+    private final String PRINCIPAL_URL_SYNC = "http://localhost:8080/users/sync";
 
     public SyncService(ReplicaSelector replicaSelector) {
         this.replicaSelector = replicaSelector;
@@ -22,7 +23,7 @@ public class SyncService {
 
     public void syncPrincipal() {
         try {
-            System.out.println("🔄 Iniciando sincronização do principal...");
+            System.out.println("Iniciando sincronização do principal");
 
             String bestReplica = replicaSelector.getBestReplica();
             String replicaUrl = bestReplica + "/replica/users";
@@ -31,7 +32,7 @@ public class SyncService {
             User[] principalUsers = restTemplate.getForObject(PRINCIPAL_URL, User[].class);
 
             if (replicaUsers == null) {
-                System.out.println("⚠️ Nenhum dado encontrado no replica.");
+                System.out.println("Nenhum dado encontrado no replica.");
                 return;
             }
 
@@ -45,15 +46,15 @@ public class SyncService {
                         .anyMatch(u -> u.getId().equals(user.getId()));
 
                 if (!jaExiste) {
-                    restTemplate.postForObject(PRINCIPAL_URL, user, User.class);
+                    restTemplate.postForObject(PRINCIPAL_URL_SYNC, user, User.class);
                     count++;
                 }
             }
 
-            System.out.println("✅ Sincronização concluída! " + count + " usuário(s) enviado(s) ao principal.");
+            System.out.println("Sincronização concluída! " + count + " usuário(s) enviado(s) ao principal.");
 
         } catch (Exception e) {
-            System.out.println("❌ Erro na sincronização: " + e.getMessage());
+            System.out.println("Erro na sincronização: " + e.getMessage());
         }
     }
 }

@@ -28,13 +28,13 @@ public class HealthChecker {
         try {
             restTemplate.getForObject(PRINCIPAL_HEALTH, String.class);
             if (!principalOnline) {
-                System.out.println("✅ Principal voltou ao ar!");
+                System.out.println("Principal voltou ao ar!");
                 syncService.syncPrincipal();
             }
             principalOnline = true;
         } catch (Exception e) {
             if (principalOnline) {
-                System.out.println("❌ Principal caiu! Gateway assumindo controle.");
+                System.out.println("Principal caiu");
             }
             principalOnline = false;
         }
