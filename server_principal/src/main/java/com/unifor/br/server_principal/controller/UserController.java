@@ -1,7 +1,6 @@
 package com.unifor.br.server_principal.controller;
 
 import com.unifor.br.server_principal.model.User;
-import com.unifor.br.server_principal.repository.UserRepository;
 import com.unifor.br.server_principal.service.UserService;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,31 +8,47 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping
 public class UserController {
 
     private final UserService service;
-    private final UserRepository repository;
 
-    public UserController(UserService service, UserRepository repository) {
+    public UserController(UserService service) {
         this.service = service;
-        this.repository = repository;
     }
 
-    @PostMapping
+    @PostMapping("/save")
     public User create(@RequestBody User user) throws IOException {
-        return service.save(user);
+        return service.saveFromClient(user);
+    }
+
+    @PostMapping("/replicate")
+    public User replicate(@RequestBody User user) throws IOException {
+        return service.replicate(user);
     }
 
     @PostMapping("/sync")
-    public User sync(@RequestBody User user) throws IOException {
-        repository.save(user);
-        return user;
-
+    public void sync(@RequestBody List<User> users) throws IOException {
+        service.overwriteAll(users);
     }
 
-    @GetMapping
+    @GetMapping("/data")
     public List<User> list() throws IOException {
         return service.findAll();
+    }
+
+    @GetMapping("/health")
+    public String health() {
+        return "OK:" + service.getRole();
+    }
+
+    @PostMapping("/role/primary")
+    public void becomePrimary() {
+        service.setRole("PRIMARY");
+    }
+
+    @PostMapping("/role/replica")
+    public void becomeReplica() {
+        service.setRole("REPLICA");
     }
 }

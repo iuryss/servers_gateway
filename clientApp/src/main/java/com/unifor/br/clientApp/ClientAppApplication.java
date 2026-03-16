@@ -12,11 +12,11 @@ public class ClientAppApplication {
 
         SpringApplication.run(ClientAppApplication.class, args);
 
-        String url = "http://localhost:8085/users";
+        String url = "http://localhost:8085/save";
 
         RestTemplate restTemplate = new RestTemplate();
 
-        User usuario = new User(1L, "cuida", "email@email.com");
+        User usuario = new User(1L, "iury", "email@email.com");
 
         restTemplate.postForObject(url,usuario, String.class);
 

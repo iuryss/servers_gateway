@@ -19,6 +19,14 @@ public class UserRepository {
         fw.close();
     }
 
+    public void overwriteAll(List<User> users) throws IOException {
+        FileWriter fw = new FileWriter(FILE_NAME, false);
+        for (User user : users) {
+            fw.write(user.getId() + "," + user.getName() + "," + user.getEmail() + "\n");
+        }
+        fw.close();
+    }
+
     public List<User> findAll() throws IOException {
         Path path = Paths.get(FILE_NAME);
 
